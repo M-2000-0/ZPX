@@ -2,11 +2,8 @@
 
 > **One language for backend, frontend, database, and config — designed for the age of AI-written code.**
 
-[![PyPI](https://img.shields.io/pypi/v/zpx-lang?label=zpx-lang&color=blue)](https://pypi.org/project/zpx-lang/)
-[![Python](https://img.shields.io/pypi/pyversions/zpx-lang?color=blue)](https://pypi.org/project/zpx-lang/)
 [![License: MIT](https://img.shields.io/github/license/M-2000-0/ZPX?color=blue)](LICENSE)
-[![Tests](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml/badge.svg)](https://github.com/M-2000-0/ZPX/actions)
-[![Stars](https://img.shields.io/github/stars/M-2000-0/ZPX?style=social)](https://github.com/M-2000-0/ZPX/stargazers)
+[![Tests](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml)
 
 Zpx is a **self-hosting, token-efficient programming language** built for the world where most code is written by AI. It collapses six layers of a typical app stack — backend, frontend, database, config, contracts, and types — into **one syntax, one file, zero boilerplate**.
 
@@ -95,12 +92,6 @@ No `pip install .`? You can run directly from the checkout:
 
 ```bash
 python -m src run examples/hello.zpx
-```
-
-### From PyPI (coming soon)
-
-```bash
-pip install zpx-lang     # not yet published — install from source for now
 ```
 
 ### REPL
@@ -444,7 +435,7 @@ We're building the language that AI models actually want to write. Your help is 
 ```bash
 git clone https://github.com/M-2000-0/ZPX.git
 cd ZPX
-python -m pytest tests/ -q  # 213 tests pass
+python -m pytest tests/ -q  # 248 tests pass on Python 3.12
 ```
 
 See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines, and our [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -483,3 +474,7 @@ See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines, and our [Code of Con
 ---
 
 **Like this project?** ⭐ Star it on GitHub and share it with your favorite AI tools.
+
+---
+
+Also by the same author: a ten-repo [systems portfolio](https://github.com/M-2000-0) — storage, protocols, time and authorization, each with machine-checkable tests.
