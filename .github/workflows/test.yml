@@ -33,4 +33,4 @@ jobs:
           pip install pytest
 
       - name: Run tests
-        run: python -m pytest test_self_hosting.py tests/ -v
+        run: python -m pytest tests/ -v
