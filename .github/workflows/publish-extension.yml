@@ -1,9 +1,9 @@
 name: Publish VS Code Extension
 
 on:
-  push:
-    tags:
-      - 'v*'
+  # Manual only: the final step publishes to the VS Code Marketplace, which
+  # needs a VSCE_PAT secret that is not configured, so a tag push would only
+  # produce a failed run.
   workflow_dispatch:
     inputs:
       version:
@@ -16,6 +16,8 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,7 +42,6 @@ jobs:
           generate_release_notes: true
 
       - name: Upload to VS Code Marketplace
+        if: env.VSCE_PAT != ''
         working-directory: vscode-extension
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: npx vsce publish
