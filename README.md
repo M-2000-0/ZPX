@@ -5,6 +5,8 @@
 [![License: MIT](https://img.shields.io/github/license/M-2000-0/ZPX?color=blue)](LICENSE)
 [![Tests](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml)
 
+Python 3.10–3.12 · ~18k lines across interpreter, packages and tooling · 248 tests on CI
+
 Zpx is a **self-hosting, token-efficient programming language** built for the world where most code is written by AI. It collapses six layers of a typical app stack — backend, frontend, database, config, contracts, and types — into **one syntax, one file, zero boilerplate**.
 
 ```zpx
