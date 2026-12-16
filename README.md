@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/github/license/M-2000-0/ZPX?color=blue)](LICENSE)
 [![Tests](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/M-2000-0/ZPX/actions/workflows/test.yml)
 
-Python 3.10–3.12 · ~18k lines across interpreter, packages and tooling · 248 tests on CI
+Python 3.10–3.12 · ~16k lines of Python (interpreter + tooling) + ~7k lines of Zpx · 254 tests passing
 
-Zpx is a **self-hosting, token-efficient programming language** built for the world where most code is written by AI. It collapses six layers of a typical app stack — backend, frontend, database, config, contracts, and types — into **one syntax, one file, zero boilerplate**.
+Zpx is a **self-hosting, token-efficient programming language**. Its goal is to express the layers of a typical app — backend, frontend, database, config, contracts, and types — in **one compact syntax**, so both people and AI code generators write less boilerplate. The core (lexer, parser, evaluator, middle-end) is a Python interpreter; a second interpreter is written in Zpx itself and checked against the Python one by differential tests.
 
 ```zpx
 schema User:
@@ -30,9 +30,9 @@ fn render_user(user):
 
 ## Why Zpx?
 
-By 2027, an estimated 80% of code will be AI-generated. Today's languages were designed for humans reading printed code (Python 1991, JavaScript 1995, Go 2009). Zpx is designed for the world where **AI writes most of the code** — and where every token costs time, money, and context.
+Zpx is an experiment in a **compact, token-efficient language** aimed at code that is partly written and read by AI. A single feature in a modern stack is usually spread across Python, JavaScript, SQL, YAML, CSS, and TypeScript — six syntaxes, six sets of boilerplate. Every token in that stack costs context window, latency, and money.
 
-### The problem it solves
+### The layers it tries to unify
 
 | Layer | Typical Language | Syntax Overhead |
 |-------|------------------|-----------------|
@@ -43,7 +43,7 @@ By 2027, an estimated 80% of code will be AI-generated. Today's languages were d
 | Styles | CSS | `body { ... }` |
 | Types | TypeScript | `x: number` |
 
-**Zpx replaces all of these with one syntax.** One file. No imports. No build step. No package.json.
+**Zpx aims to cover these with one syntax instead of six** — one file, minimal ceremony. It is a small language and not a replacement for the ecosystems above; see [Project status](#project-status) for what is production-ready versus experimental.
 
 ---
 
@@ -51,22 +51,22 @@ By 2027, an estimated 80% of code will be AI-generated. Today's languages were d
 
 | Feature | Details |
 |---------|---------|
-| **Self-Hosting** | Interpreter written in Zpx itself (`self_host/`) |
-| **Token-Efficient** | Short keywords (`fn`, `ret`, `el`), no boilerplate |
+| **Self-Hosting** | A second interpreter for the core (lexer, parser, evaluator) written in Zpx (`self_host/`), checked against the Python interpreter by differential tests |
+| **Token-Efficient** | Short keywords (`fn`, `ret`, `el`), minimal punctuation |
 | **Pattern Matching** | `match` with wildcards and guards |
-| **Design by Contract** | `requires` / `ensures` / `invariant` |
+| **Design by Contract** | `requires` / `ensures` / `invariant`, enforced at runtime (no-colon `fn` form) |
 | **Comprehensions** | List and dict comprehensions with filters |
-| **Auto-Deploy DB** | `db_auto()` detects Vercel/Netlify/Render/Fly/Heroku/Replit |
+| **Platform-Aware DB** | `db_platform()` reads Vercel/Netlify/Render/Fly/Heroku/Replit env vars and picks a SQLite path |
 | **Structured Concurrency** | `concurrent` blocks, `pmap`, `parallel` |
 | **AI-Native Checks** | `check` / `expect` blocks, `service` contracts |
-| **LSP Server** | `zpx lsp` — hover, goto-def, diagnostics, symbols |
-| **Package Manager** | `zpx init`, `zpx add`, `zpx install`, `zpx.json` |
-| **WASM Target** | Transpiles Zpx → JavaScript (`wasm/`) |
-| **Time-Travel Debugging** | Checkpoints, rewind, query, diff |
+| **LSP Server** | `zpx lsp` (stdio) — hover, goto-definition, diagnostics, document symbols |
+| **Package Manager** | `zpx init`, `zpx add`, `zpx install`, `zpx.json` (local `file:` and registry specs; git specs not yet supported) |
+| **JS Transpiler** | Transpiles Zpx → JavaScript (`wasm/`) |
+| **Time-Travel Debugging** | Checkpoints, rewind, query, diff (library API in `src/runtime/`) |
 | **Multi-Format Data** | `zpx convert` ↔ `.zpx` / JSON / JSONL / CSV / TSV / Markdown / SQL |
 | **LLM-Ready Export** | `--llm` training export (chat + instruct JSONL) |
 | **VS Code Extension** | Syntax highlighting + snippets |
-| **120+ Builtins** | HTTP, JSON, DB, crypto, files, math, no imports needed |
+| **120+ Builtins** | HTTP, JSON, DB, crypto, files, math — available without imports |
 
 ---
 
@@ -154,11 +154,11 @@ match status:
 ### Contracts (Design by Contract)
 
 ```zpx
-fn withdraw(amount: float):
+# Contracts are parsed with the no-colon `fn` form.
+fn withdraw(amount: float)
   requires amount > 0
   requires balance >= amount
   ensures balance >= 0
-
   balance = balance - amount
 ```
 
@@ -193,17 +193,15 @@ http_post(url, json_body={key: "value"})
 json_parse('{"name": "Zpx"}')
 json_stringify(data)
 
-# Database (SQLite, auto-deploys on Vercel/Netlify/Render)
-db_auto("my_app"):
-  users:
-    id: "TEXT PRIMARY KEY"
-    name: "TEXT"
-
-db_insert("users", {id: "1", name: "Alice"})
+# Database (SQLite)
+db_open("my_app", "app.db")
+db_exec("my_app", "CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT)")
+db_exec("my_app", "INSERT INTO users (id, name) VALUES (?, ?)", ["1", "Alice"])
+db_query("my_app", "SELECT * FROM users")
 
 # Crypto
 sha256("password")
-b64encode(data)
+base64_encode(data)
 
 # Files
 write_file("out.txt", "content")
@@ -246,11 +244,15 @@ api POST "/users":
 ```zpx
 service PaymentService:
   version "2.1.0"
-  requires authenticated_user, valid_session
-  guarantees transaction_atomic, audit_logged
+  requires:
+    authenticated_user
+    valid_session
+  guarantees:
+    transaction_atomic
+    audit_logged
   expose process_payment
 
-  fn process_payment(amount: float) -> str:
+  fn process_payment(amount: float) -> str
     ret "processed: " + str(amount)
 
 # Structured concurrency

@@ -646,6 +646,7 @@ Usage:
   zpx install                 install dependencies from zpx.json
   zpx add <spec>              add and install a dependency
   zpx ai                      Zpx AI — build, train, deploy AI models
+  zpx lsp                     run the Language Server Protocol server (stdio)
   zpx help                    this message
 
 Common flags:
@@ -1395,6 +1396,9 @@ def main(argv=None):
         convert_command(args, diag_format=diag_format)
     elif cmd == "ai":
         ai_command(args, diag_format=diag_format)
+    elif cmd == "lsp":
+        from .lsp import run_lsp
+        run_lsp()
     elif cmd == "patricio":
         _easter_egg_patricio()
     elif cmd in ("help", "--help", "-h"):

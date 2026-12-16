@@ -258,6 +258,31 @@ class TestDiagCommand:
         assert data[0]["message"] == "undefined variable 'foo'"
 
 
+class TestLspCommand:
+    """Tests for `zpx lsp` (Language Server Protocol over stdio)."""
+
+    def test_lsp_initialize(self):
+        """zpx lsp should answer an LSP initialize request, then exit on EOF."""
+        body = json.dumps({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"rootUri": None},
+        })
+        message = f"Content-Length: {len(body)}\r\n\r\n{body}"
+        rc, stdout, stderr = run_zpx(["lsp"], input_text=message)
+        assert rc == 0, stderr
+        assert "Content-Length" in stdout
+        # stdio framing uses CRLF; text mode capture may normalise it to LF.
+        for sep in ("\r\n\r\n", "\n\n"):
+            if sep in stdout:
+                _, _, resp_body = stdout.partition(sep)
+                break
+        else:
+            resp_body = ""
+        data = json.loads(resp_body)
+        assert data["id"] == 1
+        assert data["result"]["serverInfo"]["name"] == "zpx-lsp"
+
+
 class TestExamples:
     """Test that all example files parse and run."""
 

@@ -688,6 +688,7 @@ def make_zpx_builtins(argv=None):
 
     # OS / system
     os_fns = {
+        'env': _stdlib_env_get,
         'env_get': _stdlib_env_get, 'env_set': _stdlib_env_set,
         'env_has': _stdlib_env_has, 'env_list': _stdlib_env_list,
         'exit': _stdlib_exit, 'sleep': _stdlib_sleep,

@@ -1,7 +1,7 @@
 # db.zpx — High-level database library with auto-deploy support
 
 # Auto-detect database URL from deployment platform
-let DEFAULT_DB = env("DATABASE_URL") or env("DATABASE_PATH") or "sqlite://./app.db"
+let DEFAULT_DB = env("DATABASE_URL") or env("DATABASE_PATH") or "app.db"
 let _db_name = "default"
 
 db_open(_db_name, DEFAULT_DB)
@@ -23,7 +23,7 @@ fn define_table(name, fields):
 fn db_auto_open(db_name, table_schema):
     db_open(db_name)
     for table_name in table_schema:
-        define_table(table_name, schema[table_name])
+        define_table(table_name, table_schema[table_name])
     ret db_name
 
 fn db_close_connect(name):
